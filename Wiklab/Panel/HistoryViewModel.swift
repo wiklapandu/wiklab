@@ -26,6 +26,8 @@ final class HistoryViewModel {
     var filter: HistoryFilter = .all { didSet { selectedIndex = 0; refresh() } }
     var selectedIndex = 0
     var toast: String?
+    /// The header is asking "Delete all N?".
+    var confirmingClear = false
     var focusTick = 0
     var shortcutText = "⌥V"
     /// The filtered list, rebuilt only when the query, filter or store changes (not on every render or key press).
@@ -40,10 +42,21 @@ final class HistoryViewModel {
     }
 
     func reset() {
-        query = ""; filter = .all; selectedIndex = 0; toast = nil
+        query = ""; filter = .all; selectedIndex = 0; toast = nil; confirmingClear = false
         shortcutText = KeyboardShortcuts.getShortcut(for: .showHistory)?.description ?? "⌥V"
         refresh()
         focusTick += 1
+    }
+
+    func delete(_ item: ClipItem) {
+        store.delete(item)
+        refresh()
+    }
+
+    func clearAll() {
+        store.clearAll()
+        confirmingClear = false
+        refresh()
     }
 
     func move(_ delta: Int, count: Int) {

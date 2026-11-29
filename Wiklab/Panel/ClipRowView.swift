@@ -1,12 +1,13 @@
 import AppKit
-import ImageIO
 import SwiftUI
 
 struct ClipRowView: View {
     let item: ClipItem
     let index: Int
     let selected: Bool
+    let onDelete: () -> Void
     @State private var thumb: NSImage?
+    @State private var hover = false
 
     private static let relative: RelativeDateTimeFormatter = {
         let f = RelativeDateTimeFormatter(); f.unitsStyle = .short; return f
@@ -40,27 +41,26 @@ struct ClipRowView: View {
                 }
             }
             Spacer(minLength: 8)
+            if hover || selected {
+                Button(action: onDelete) {
+                    Image(systemName: "trash").font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(selected ? Color.wkCream : Color.wkBrown)
+                        .frame(width: 26, height: 26).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Remove from history")
+                .accessibilityLabel("Remove from history")
+            }
             if index < 9 { KeyCap("⌘\(index + 1)", color: selected ? .wkCream : .wkMuted) }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 8).fill(selected ? Color.wkNavy : Color.clear))
         .contentShape(Rectangle())
+        .onHover { hover = $0 }
         .task(id: item.imageFileName) {
             guard item.kind == .image, let name = item.imageFileName else { return }
-            thumb = await Self.thumbnail(ImageStore.url(for: name))
+            thumb = await ImageStore.thumbnail(name, maxPoints: 38)
         }
-    }
-
-    /// A 2x-tile-sized thumbnail decoded off the main thread, instead of the full PNG (up to 20 MB).
-    private static func thumbnail(_ url: URL) async -> NSImage? {
-        let cg = await Task.detached(priority: .utility) { () -> CGImage? in
-            guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-            let opts: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
-                                         kCGImageSourceThumbnailMaxPixelSize: 76,
-                                         kCGImageSourceCreateThumbnailWithTransform: true]
-            return CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary)
-        }.value
-        return cg.map { NSImage(cgImage: $0, size: NSSize(width: $0.width / 2, height: $0.height / 2)) }
     }
 
     private var subtitle: String {

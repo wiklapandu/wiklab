@@ -53,6 +53,10 @@ final class HistoryPanelController {
     private func handle(_ e: NSEvent) -> Bool {
         let items = vm.items
         let mods = e.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if mods == .command, e.keyCode == 51 {   // ⌘⌫ removes the selected clip
+            if let item = vm.selected(in: items) { vm.delete(item) }
+            return true
+        }
         if mods == .command, let ch = e.charactersIgnoringModifiers {
             if ch == "f" { vm.focusTick += 1; return true }
             if let n = Int(ch), (1...9).contains(n) {
@@ -64,7 +68,7 @@ final class HistoryPanelController {
         case 126: vm.move(-1, count: items.count); return true
         case 125: vm.move(1, count: items.count); return true
         case 36:  if let item = vm.selected(in: items) { paste(item) }; return true
-        case 53:  close(); return true
+        case 53:  if vm.confirmingClear { vm.confirmingClear = false } else { close() }; return true
         default:  return false
         }
     }
