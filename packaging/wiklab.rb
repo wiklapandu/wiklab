@@ -9,7 +9,7 @@ cask "wiklab" do
   desc "Menu bar clipboard history with Finder cut and move"
   homepage "https://github.com/wiklapandu/wiklab"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "Wiklab.app"
   binary "#{appdir}/Wiklab.app/Contents/Resources/wiklab"
