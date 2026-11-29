@@ -22,8 +22,9 @@ fi
 echo "==> Building Wiklab $VERSION"
 rm -rf "$OUT"; mkdir -p "$OUT"
 xcodegen generate >/dev/null
-xcodebuild -project Wiklab.xcodeproj -scheme Wiklab -configuration Release -destination 'platform=macOS' \
-  -derivedDataPath "$OUT/dd" -allowProvisioningUpdates -quiet build
+# Universal: Intel Macs on macOS 14-26 can run it too.
+xcodebuild -project Wiklab.xcodeproj -scheme Wiklab -configuration Release -destination 'generic/platform=macOS' \
+  ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO -derivedDataPath "$OUT/dd" -allowProvisioningUpdates -quiet build
 APP="$OUT/dd/Build/Products/Release/Wiklab.app"
 ZIP="$OUT/Wiklab-$VERSION.zip"
 ditto -c -k --keepParent "$APP" "$ZIP"
