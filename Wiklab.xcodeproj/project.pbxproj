@@ -18,6 +18,7 @@
 		26A24B7A845FEC0311D66472 /* ClipItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A839CD9CAC0DD92160DECFB3 /* ClipItem.swift */; };
 		2B7BAEFEB462FD6E50B68778 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 541D867A2439F2DA7CAE7202 /* Assets.xcassets */; };
 		2C32EC0099094CEA144246D0 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98838C380C0632ECA1351A70 /* OnboardingView.swift */; };
+		3343A8990EB4643B05246A35 /* HistoryPanelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5812ABA347119456BC964373 /* HistoryPanelTests.swift */; };
 		3C29704E9FE635606198C5B4 /* CutHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D5C2EA63FE8409DEFCB5D1 /* CutHUD.swift */; };
 		486EE3D8DC410287D67BF6E1 /* Permissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8FCDD34E2918AD76F6B5C07 /* Permissions.swift */; };
 		4A8F8B9321DBE04335BA59CB /* FinderCutState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1386996F61A458D3557E1FD1 /* FinderCutState.swift */; };
@@ -74,6 +75,7 @@
 		4C9BB0C3825B425C0F303147 /* Wiklab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Wiklab.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		51A9EEA47710BD7B24786C1B /* WiklabTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WiklabTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		541D867A2439F2DA7CAE7202 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5812ABA347119456BC964373 /* HistoryPanelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryPanelTests.swift; sourceTree = "<group>"; };
 		5CE1AE7F6338BB8DA9EB96CF /* CapturedClip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturedClip.swift; sourceTree = "<group>"; };
 		5D8301FA85D3B986E5960D2F /* OFL-IBMPlexMono.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-IBMPlexMono.txt"; sourceTree = "<group>"; };
 		6517DAEA2754FA3F06DDB389 /* HistoryStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStoreTests.swift; sourceTree = "<group>"; };
@@ -195,6 +197,7 @@
 			children = (
 				3DD7190B9940D3E0D073CD28 /* ClipFilterTests.swift */,
 				911150202671F6356333E885 /* FinderCutStateTests.swift */,
+				5812ABA347119456BC964373 /* HistoryPanelTests.swift */,
 				6517DAEA2754FA3F06DDB389 /* HistoryStoreTests.swift */,
 				18D46B66923E9750DF4CF7F4 /* PasteboardReaderTests.swift */,
 			);
@@ -399,6 +402,7 @@
 			files = (
 				4FAC8B51E48B1D731AA8A3F3 /* ClipFilterTests.swift in Sources */,
 				039D2E37571F43C2B366A9A3 /* FinderCutStateTests.swift in Sources */,
+				3343A8990EB4643B05246A35 /* HistoryPanelTests.swift in Sources */,
 				B02FCA40413DE5C45EA71082 /* HistoryStoreTests.swift in Sources */,
 				260BB9D7C87876C3FD5943CD /* PasteboardReaderTests.swift in Sources */,
 			);

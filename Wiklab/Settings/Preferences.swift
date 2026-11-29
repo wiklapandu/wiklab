@@ -7,9 +7,11 @@ enum Preferences {
         static let isPaused = "isPaused"
         static let ignoredBundleIDs = "ignoredBundleIDs"
         static let hasSeenOnboarding = "hasSeenOnboarding"
+        static let panelWidth = "panelWidth"
+        static let panelHeight = "panelHeight"
     }
 
-    static let defaultIgnored = "com.1password.1password\ncom.apple.keychainaccess"
+    static let defaultIgnored = "com.1password.1password\ncom.agilebits.onepassword7\ncom.apple.Passwords\ncom.apple.keychainaccess"
     static let maxItemsChoices = [50, 200, 500, 1000]
 
     static func registerDefaults() {
@@ -18,7 +20,9 @@ enum Preferences {
             Key.finderCutEnabled: true,
             Key.isPaused: false,
             Key.ignoredBundleIDs: defaultIgnored,
-            Key.hasSeenOnboarding: false
+            Key.hasSeenOnboarding: false,
+            Key.panelWidth: 483.0,      // 480 card + 3 pt shadow
+            Key.panelHeight: 463.0      // 460 card + 3 pt shadow; the user can resize both
         ])
     }
 
@@ -34,6 +38,16 @@ enum Preferences {
     static var hasSeenOnboarding: Bool {
         get { UserDefaults.standard.bool(forKey: Key.hasSeenOnboarding) }
         set { UserDefaults.standard.set(newValue, forKey: Key.hasSeenOnboarding) }
+    }
+
+    /// History panel window size, as the user last left it.
+    static var panelSize: CGSize {
+        get { CGSize(width: UserDefaults.standard.double(forKey: Key.panelWidth),
+                     height: UserDefaults.standard.double(forKey: Key.panelHeight)) }
+        set {
+            UserDefaults.standard.set(Double(newValue.width), forKey: Key.panelWidth)
+            UserDefaults.standard.set(Double(newValue.height), forKey: Key.panelHeight)
+        }
     }
 
     static func parseIgnored(_ raw: String) -> [String] {

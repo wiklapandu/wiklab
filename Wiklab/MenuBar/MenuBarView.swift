@@ -29,7 +29,7 @@ struct MenuBarView: View {
 
             Text("RECENT").font(.wkMono(11, .semibold)).tracking(0.88).foregroundStyle(Color.wkMuted)
                 .padding(.horizontal, 10).padding(.top, 4)
-            ForEach(Array(state.store.items(query: "").prefix(5).enumerated()), id: \.element.id) { i, item in
+            ForEach(Array(state.store.recent(5).enumerated()), id: \.element.id) { i, item in
                 MenuRow(title: item.displayTitle, mono: item.kind == .link, trailing: KeyCap("⌘\(i + 1)")) { paste(item) }
             }
             MenuRow(title: "Open full history…", trailing: KeyCap(shortcut, color: .wkNavy), navy: true) {

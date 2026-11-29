@@ -21,7 +21,7 @@ extension Font {
 
 /// Cream card, 2 pt brown outline, hard offset shadow. The hosting window must be `shadow` pt larger than the card.
 struct RetroCard: ViewModifier {
-    var radius: CGFloat = 12, shadow: CGFloat = 8, fill: Color = .wkCream
+    var radius: CGFloat = 12, shadow: CGFloat = 3, fill: Color = .wkCream
     func body(content: Content) -> some View {
         content
             .background(RoundedRectangle(cornerRadius: radius).fill(fill))

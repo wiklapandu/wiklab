@@ -20,7 +20,7 @@ final class AppState {
     init() {
         FontLoader.registerAll()
         Preferences.registerDefaults()
-        container = try! ModelContainer(for: ClipItem.self)   // crash early if the store is broken
+        container = Self.makeContainer()
         store = HistoryStore(context: container.mainContext)
         panelController = HistoryPanelController(store: store)
         // onChange updates finderCut BEFORE onCapture reads isCutPending, so the cut clip gets its badge.
@@ -35,10 +35,26 @@ final class AppState {
         watcher.start()
         KeyboardShortcuts.onKeyUp(for: .showHistory) { [weak self] in self?.panelController.toggle() }
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refreshKeyTap() }
+            MainActor.assumeIsolated {
+                self?.store.trim()   // a lower "Keep history" takes effect right away
+                self?.refreshKeyTap()
+            }
         }
         refreshKeyTap()
         if !isTrusted && !Preferences.hasSeenOnboarding { onboarding.show() }
+    }
+
+    /// History lives in Application Support/Wiklab (not the shared default.store), excluded from backups:
+    /// it can hold secrets that weren't marked concealed.
+    private static func makeContainer() -> ModelContainer {
+        var dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Wiklab", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? dir.setResourceValues(values)
+        let config = ModelConfiguration(url: dir.appendingPathComponent("History.store"))
+        return try! ModelContainer(for: ClipItem.self, configurations: config)   // crash early if the store is broken
     }
 
     private func pasteboardChanged(_ count: Int) {

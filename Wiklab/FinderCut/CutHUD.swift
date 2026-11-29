@@ -66,7 +66,7 @@ struct CutHUDView: View {
         .padding(20)
         .frame(width: 400, alignment: .leading)
         .modifier(RetroCard())
-        .padding(.trailing, 8).padding(.bottom, 8)
+        .padding(.trailing, 3).padding(.bottom, 3)
     }
 
     private func chip(_ s: String) -> some View {

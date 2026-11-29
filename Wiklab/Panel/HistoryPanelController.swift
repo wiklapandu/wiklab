@@ -12,7 +12,9 @@ final class HistoryPanelController {
     init(store: HistoryStore) {
         self.store = store
         vm = HistoryViewModel(store: store)
-        panel.contentView = NSHostingView(rootView: HistoryListView(vm: vm) { [weak self] item in self?.paste(item) }.wkWindowRoot())
+        let host = NSHostingView(rootView: HistoryListView(vm: vm) { [weak self] item in self?.paste(item) }.wkWindowRoot())
+        host.sizingOptions = []   // the window decides the size, so the user can resize it
+        panel.contentView = host
         panel.onClose = { [weak self] in self?.removeMonitor() }
     }
 
@@ -39,7 +41,9 @@ final class HistoryPanelController {
     private func position() {
         let mouse = NSEvent.mouseLocation
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else { return }
-        let size = panel.frame.size, v = screen.visibleFrame
+        let v = screen.visibleFrame
+        let size = HistoryPanel.clamped(Preferences.panelSize, to: v.size)
+        panel.setContentSize(size)
         let x = min(max(mouse.x, v.minX), v.maxX - size.width)
         let y = min(max(mouse.y - size.height, v.minY), v.maxY - size.height)
         panel.setFrameOrigin(NSPoint(x: x, y: y))

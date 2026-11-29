@@ -13,6 +13,7 @@ final class PasteboardWatcher {
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
+        timer?.tolerance = 0.1   // lets macOS coalesce wakeups
     }
     func stop() { timer?.invalidate(); timer = nil }
 
@@ -26,13 +27,27 @@ final class PasteboardWatcher {
         guard !ClipFilter.shouldSkip(types: types, sourceBundleID: front?.bundleIdentifier,
                                      ignoredBundleIDs: Preferences.ignoredBundleIDs,
                                      isPaused: Preferences.isPaused) else { return }
-        if let clip = PasteboardReader.read(pb, source: front) {
-            unreadableTicks = 0
-            onUnreadable?(false)
+        switch PasteboardReader.capture(pb, source: front) {
+        case .ready(let clip):
+            readable()
             onCapture?(clip)
-        } else if types.isEmpty {
+        case .pending(let finish):
+            readable()
+            // Image conversion + hashing off the main thread: the Finder key tap shares the main run loop.
+            Task.detached(priority: .userInitiated) {
+                guard let clip = finish() else { return }
+                await MainActor.run { [weak self] in self?.onCapture?(clip) }
+            }
+        case nil where types.isEmpty:
             unreadableTicks += 1
             if unreadableTicks >= 3 { onUnreadable?(true) }
+        case nil:
+            break
         }
+    }
+
+    private func readable() {
+        unreadableTicks = 0
+        onUnreadable?(false)
     }
 }

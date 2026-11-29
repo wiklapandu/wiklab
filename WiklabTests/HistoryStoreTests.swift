@@ -67,4 +67,23 @@ final class HistoryStoreTests: XCTestCase {
         XCTAssertEqual(store.count, 0)
         XCTAssertFalse(FileManager.default.fileExists(atPath: ImageStore.url(for: name).path))
     }
+
+    func testClearAllRemovesOrphanImages() throws {
+        let orphan = try ImageStore.save(Data("orphan".utf8))   // a file no row points to
+        store.add(text("a"), isCut: false)
+        store.clearAll()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: ImageStore.url(for: orphan).path))
+    }
+
+    func testRecentIsNewestFirstAndLimited() {
+        for s in ["a", "b", "c"] { store.add(text(s), isCut: false) }
+        XCTAssertEqual(store.recent(2).compactMap(\.text), ["c", "b"])
+    }
+
+    func testTrimAfterLoweringMax() {
+        for s in ["a", "b", "c"] { store.add(text(s), isCut: false) }
+        UserDefaults.standard.set(1, forKey: Preferences.Key.maxItems)
+        store.trim()
+        XCTAssertEqual(store.count, 1)
+    }
 }

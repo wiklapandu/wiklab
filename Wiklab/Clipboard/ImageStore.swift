@@ -18,4 +18,8 @@ enum ImageStore {
     static func delete(_ name: String) {
         try? FileManager.default.removeItem(at: url(for: name))   // "not found" is fine
     }
+
+    static func deleteAll() {
+        try? FileManager.default.removeItem(at: directory)
+    }
 }

@@ -6,22 +6,26 @@ struct HistoryListView: View {
     @FocusState private var searchFocused: Bool
 
     var body: some View {
-        let items = vm.items
+        let items = vm.items, total = vm.store.count
         VStack(spacing: 0) {
             header
             Rectangle().fill(Color.wkBrown).frame(height: 2)
             search.padding(.top, 14).padding(.horizontal, 16).padding(.bottom, 10)
             chips.padding(.horizontal, 16).padding(.bottom, 12)
             DashedDivider()
-            list(items)
+            list(items, total: total)
             Rectangle().fill(Color.wkBrown).frame(height: 2)
-            footer
+            footer(total)
         }
-        .frame(width: 480, height: 600)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .modifier(RetroCard())
-        .frame(width: 488, height: 608, alignment: .topLeading)
+        // Resize handles: right edge = width, corner = both (the footer handles height).
+        .overlay(alignment: .trailing) { WindowDragArea(mode: .resize(width: true, height: false)).frame(width: 6) }
+        .overlay(alignment: .bottomTrailing) { WindowDragArea(mode: .resize(width: true, height: true)).frame(width: 16, height: 16) }
+        .padding(.trailing, 3).padding(.bottom, 3)   // room for the hard shadow
         .onChange(of: vm.focusTick) { searchFocused = true }
         .onAppear { searchFocused = true }
+        .onChange(of: vm.store.revision) { vm.refresh() }
     }
 
     private var header: some View {
@@ -34,6 +38,7 @@ struct HistoryListView: View {
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.wkBrown, lineWidth: 2))
         }
         .padding(.horizontal, 14).frame(height: 46).background(Color.wkCream)
+        .overlay(WindowDragArea(mode: .move))   // drag the header to move the panel
     }
 
     private var search: some View {
@@ -66,13 +71,13 @@ struct HistoryListView: View {
         }
     }
 
-    private func list(_ items: [ClipItem]) -> some View {
+    private func list(_ items: [ClipItem], total: Int) -> some View {
         Group {
             if items.isEmpty {
                 VStack(spacing: 6) {
-                    Text(vm.store.count == 0 ? "Copy something to get started." : "Nothing matches")
+                    Text(total == 0 ? "Copy something to get started." : "Nothing matches")
                         .font(.wkDisplay(20).weight(.semibold)).foregroundStyle(Color.wkBrown)
-                    if vm.store.count > 0 {
+                    if total > 0 {
                         Text("Try another word, or clear the filter.").font(.wkUI(13)).foregroundStyle(Color.wkMuted)
                     }
                 }
@@ -84,8 +89,7 @@ struct HistoryListView: View {
                             ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
                                 ClipRowView(item: item, index: i, selected: i == vm.selectedIndex)
                                     .id(item.id)
-                                    .onTapGesture(count: 2) { onPaste(item) }
-                                    .onTapGesture { vm.selectedIndex = i }
+                                    .onTapGesture { vm.selectedIndex = i; onPaste(item) }   // one click pastes
                             }
                         }
                         .padding(8)
@@ -98,14 +102,15 @@ struct HistoryListView: View {
         }
     }
 
-    private var footer: some View {
+    private func footer(_ total: Int) -> some View {
         HStack(spacing: 14) {
             hint("↵", "Paste"); hint("⌘1–9", "Pick"); hint("esc", "Close")
             Spacer()
-            Text(vm.toast ?? "\(vm.store.count) of \(Preferences.maxItems)")
+            Text(vm.toast ?? "\(total) of \(Preferences.maxItems)")
                 .font(.wkMono(12)).foregroundStyle(Color.wkMuted)
         }
         .padding(.horizontal, 14).frame(height: 40).background(Color.wkCreamDark)
+        .overlay(WindowDragArea(mode: .resize(width: false, height: true)))   // drag the footer to change the height
     }
 
     private func hint(_ key: String, _ label: String) -> some View {

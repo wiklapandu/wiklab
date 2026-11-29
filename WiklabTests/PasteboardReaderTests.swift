@@ -84,4 +84,27 @@ final class PasteboardReaderTests: XCTestCase {
     }
 
     func testEmptyPasteboardIsNil() { XCTAssertNil(read()) }
+
+    func testCapKeepsWholeCharacters() {
+        let s = String(repeating: "a", count: 999_999) + "é" + "tail"   // "é" straddles the 1 MB boundary
+        let capped = PasteboardReader.cap(s)
+        XCTAssertEqual(capped, String(repeating: "a", count: 999_999))
+        XCTAssertFalse(capped.contains("\u{FFFD}"))
+    }
+
+    func testHugeRTFFallsBackToText() {
+        pb.setData(Data(count: PasteboardReader.maxRTFBytes + 1), forType: .rtf)
+        pb.setString("plain", forType: .string)
+        XCTAssertEqual(read()?.kind, .text)
+    }
+
+    func testOversizedPNGIsSkipped() {
+        pb.setData(Data(count: PasteboardReader.maxImageBytes + 1), forType: .png)
+        XCTAssertNil(read())
+    }
+
+    func testImageWorkIsDeferred() {
+        pb.setData(Data([0x89, 0x50, 0x4E, 0x47]), forType: .png)
+        guard case .pending = PasteboardReader.capture(pb, source: nil) else { return XCTFail("image should be deferred") }
+    }
 }

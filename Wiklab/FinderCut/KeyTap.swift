@@ -64,10 +64,14 @@ private func keyTapCallback(proxy: CGEventTapProxy, type: CGEventType, event: CG
     default: return passThrough
     }
 
+    // Swallow the real key and post a fresh one: changing only the keycode keeps the event's typed
+    // character ("x"), so Finder still reads it as ⌘X (Cut, which Finder disables for files).
+    let replacement: [CGEvent]
     switch MainActor.assumeIsolated({ tap.decide(key) }) {
-    case .rewriteToCopy: event.setIntegerValueField(.keyboardEventKeycode, value: 8)
-    case .rewriteToMove: event.flags.insert(.maskAlternate)
-    case .passThrough: break
+    case .rewriteToCopy: replacement = Paster.keyPress(8 /* C */, flags: .maskCommand)
+    case .rewriteToMove: replacement = Paster.keyPress(9 /* V */, flags: [.maskCommand, .maskAlternate])
+    case .passThrough: return passThrough
     }
-    return passThrough
+    replacement.forEach { $0.tapPostEvent(proxy) }
+    return nil
 }

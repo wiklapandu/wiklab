@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import SwiftUI
 
 struct ClipRowView: View {
@@ -46,8 +47,20 @@ struct ClipRowView: View {
         .contentShape(Rectangle())
         .task(id: item.imageFileName) {
             guard item.kind == .image, let name = item.imageFileName else { return }
-            thumb = NSImage(contentsOf: ImageStore.url(for: name))
+            thumb = await Self.thumbnail(ImageStore.url(for: name))
         }
+    }
+
+    /// A 2x-tile-sized thumbnail decoded off the main thread, instead of the full PNG (up to 20 MB).
+    private static func thumbnail(_ url: URL) async -> NSImage? {
+        let cg = await Task.detached(priority: .utility) { () -> CGImage? in
+            guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+            let opts: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                                         kCGImageSourceThumbnailMaxPixelSize: 76,
+                                         kCGImageSourceCreateThumbnailWithTransform: true]
+            return CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary)
+        }.value
+        return cg.map { NSImage(cgImage: $0, size: NSSize(width: $0.width / 2, height: $0.height / 2)) }
     }
 
     private var subtitle: String {

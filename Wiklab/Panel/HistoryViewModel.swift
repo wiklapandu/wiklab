@@ -22,20 +22,27 @@ enum HistoryFilter: String, CaseIterable {
 @MainActor @Observable
 final class HistoryViewModel {
     let store: HistoryStore
-    var query = ""  { didSet { selectedIndex = 0 } }
-    var filter: HistoryFilter = .all { didSet { selectedIndex = 0 } }
+    var query = ""  { didSet { selectedIndex = 0; refresh() } }
+    var filter: HistoryFilter = .all { didSet { selectedIndex = 0; refresh() } }
     var selectedIndex = 0
     var toast: String?
     var focusTick = 0
     var shortcutText = "⌥V"
+    /// The filtered list, rebuilt only when the query, filter or store changes (not on every render or key press).
+    private(set) var items: [ClipItem] = []
 
     init(store: HistoryStore) { self.store = store }
 
-    var items: [ClipItem] { store.items(query: query, kinds: filter.kinds) }
+    /// Re-runs the search. Call it after the store changes.
+    func refresh() {
+        items = store.items(query: query, kinds: filter.kinds)
+        selectedIndex = max(0, min(selectedIndex, items.count - 1))
+    }
 
     func reset() {
         query = ""; filter = .all; selectedIndex = 0; toast = nil
         shortcutText = KeyboardShortcuts.getShortcut(for: .showHistory)?.description ?? "⌥V"
+        refresh()
         focusTick += 1
     }
 
