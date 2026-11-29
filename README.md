@@ -16,9 +16,13 @@ Requires macOS 14 Sonoma or later. Runs on Apple Silicon and Intel.
 
 ## Install
 
+**With Homebrew:**
+
 ```bash
 brew install --cask wiklapandu/wiklab/wiklab
 ```
+
+**Without Homebrew:** download **[Wiklab.dmg](https://github.com/wiklapandu/wiklab/releases/latest/download/Wiklab.dmg)**, open it and drag **Wiklab** onto **Applications**. To get the `wiklab` command too, run `sudo mkdir -p /usr/local/bin && sudo ln -sf /Applications/Wiklab.app/Contents/Resources/wiklab /usr/local/bin/wiklab`.
 
 Wiklab isn't notarized yet, so macOS blocks the first launch. Open it once, then go to **System Settings › Privacy & Security** and click **Open Anyway**.
 
