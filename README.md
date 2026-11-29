@@ -98,7 +98,7 @@ Set `DEVELOPMENT_TEAM` in `project.yml` to your own Apple team ID. `scripts/read
 
 Wiklab is free. If it saves you time, you can [buy me a coffee on Saweria](https://saweria.co/wiklapandu) or scan the QR code (QRIS, e-wallets, bank transfer). You can also [open the live QR code](https://saweria.co/widgets/qr?streamKey=68588d5cd941fff933a79489a4de867d).
 
-<a href="https://saweria.co/widgets/qr?streamKey=68588d5cd941fff933a79489a4de867d"><img src="assets/support-qr.png" width="200" alt="Saweria QR code for supporting Wiklab"></a>
+<a href="https://saweria.co/widgets/qr?streamKey=68588d5cd941fff933a79489a4de867d"><img src="assets/saweria-qr.png" width="200" alt="Saweria QR code for supporting Wiklab"></a>
 
 ## License
 
