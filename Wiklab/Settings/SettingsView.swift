@@ -2,9 +2,37 @@ import AppKit
 import KeyboardShortcuts
 import ServiceManagement
 import SwiftUI
+import WebKit
+
+/// The Settings window. Owned here instead of a SwiftUI `Settings` scene, which can only be opened
+/// from inside a view; this one also opens from the `wiklab` command line tool.
+@MainActor
+final class SettingsController {
+    private var window: NSWindow?
+
+    func show(state: AppState) {
+        if window == nil {
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 680, height: 548),
+                             styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                             backing: .buffered, defer: false)
+            w.title = "Wiklab Settings"
+            w.isReleasedWhenClosed = false
+            w.collectionBehavior.insert(.fullScreenPrimary)   // green button enters full screen
+            w.contentMinSize = SettingsView.minSize
+            w.contentView = NSHostingView(rootView: SettingsView().environment(state).wkWindowRoot())
+            w.center()
+            w.setFrameAutosaveName("WiklabSettings")   // remembers size and position between opens
+            window = w
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
+    }
+}
 
 struct SettingsView: View {
-    private enum Tab: String, CaseIterable { case general = "General", privacy = "Privacy" }
+    /// Below this the sidebar and setting rows start to clip.
+    static let minSize = NSSize(width: 600, height: 440)
+    private enum Tab: String, CaseIterable { case general = "General", privacy = "Privacy", support = "Support" }
     @State private var tab: Tab = .general
 
     var body: some View {
@@ -16,13 +44,14 @@ struct SettingsView: View {
                     switch tab {
                     case .general: GeneralTab()
                     case .privacy: PrivacyTab()
+                    case .support: SupportTab()
                     }
                 }
                 .padding(.horizontal, 28).padding(.vertical, 12)
             }
             .background(Color.wkCream)
         }
-        .frame(width: 680, height: 548)
+        .frame(minWidth: Self.minSize.width, maxWidth: .infinity, minHeight: Self.minSize.height, maxHeight: .infinity)
     }
 
     private var sidebar: some View {
@@ -178,5 +207,70 @@ private struct PrivacyTab: View {
         guard let selected else { return }
         ignoredRaw = ignored.filter { $0 != selected }.joined(separator: "\n")
         self.selected = nil
+    }
+}
+
+private struct SupportTab: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Image(systemName: "cup.and.saucer").font(.system(size: 26, weight: .bold)).foregroundStyle(Color.wkInk)
+                .frame(width: 52, height: 52)
+                .modifier(RetroCard(radius: 12, shadow: 3, fill: .wkCoral))
+                .padding(.trailing, 3).padding(.bottom, 3)
+                .accessibilityHidden(true)
+            Text("Buy me a coffee").font(.wkDisplay(28)).foregroundStyle(Color.wkBrown)
+            Text("Wiklab is free and has no ads or tracking. If it saves you time, a small tip helps keep it growing: new features, fixes and updates.")
+                .font(.wkUI(14)).foregroundStyle(Color.wkMuted).fixedSize(horizontal: false, vertical: true)
+            Button("Buy me a coffee…") { NSWorkspace.shared.open(Preferences.supportURL) }
+                .buttonStyle(RetroButtonStyle(fill: .wkCoral, text: .wkInk, height: 44))
+            Text("Opens Saweria in your browser. You can pay with QRIS, e-wallets or bank transfer.")
+                .font(.wkUI(12)).foregroundStyle(Color.wkMuted)
+            DashedDivider().padding(.top, 8)
+            HStack {
+                Text("Top supporters").font(.wkUI(14, .semibold)).foregroundStyle(Color.wkBrown)
+                Spacer()
+                Button("Open in browser") { NSWorkspace.shared.open(Preferences.leaderboardURL) }
+                    .buttonStyle(.plain).font(.wkUI(12, .semibold)).foregroundStyle(Color.wkNavy)
+            }
+            LeaderboardView(url: Preferences.leaderboardURL)
+                .frame(height: 280)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.wkBrown, lineWidth: 2))
+                .accessibilityLabel("Top supporters leaderboard")
+            Text("Thank you for using Wiklab.").font(.wkUI(13, .semibold)).foregroundStyle(Color.wkBrown)
+        }
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The Saweria leaderboard widget in a web view. It stays on saweria.co; any other link opens in the browser.
+private struct LeaderboardView: NSViewRepresentable {
+    let url: URL
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> WKWebView {
+        let web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        web.navigationDelegate = context.coordinator
+        web.underPageBackgroundColor = NSColor(Color.wkCreamLight)
+        web.load(URLRequest(url: url))
+        return web
+    }
+
+    func updateNSView(_ nsView: WKWebView, context: Context) {}
+
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                     decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+            let host = action.request.url?.host ?? ""
+            // Only the main page is kept on saweria.co; the widget's own frames load from wherever it needs.
+            if action.targetFrame?.isMainFrame == false || host == "saweria.co" || host.hasSuffix(".saweria.co") || action.request.url?.scheme == "about" {
+                decisionHandler(.allow)
+            } else {
+                if let url = action.request.url, action.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
+                decisionHandler(.cancel)
+            }
+        }
     }
 }

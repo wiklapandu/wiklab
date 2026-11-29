@@ -4,7 +4,6 @@ import SwiftUI
 
 struct MenuBarView: View {
     @Environment(AppState.self) private var state
-    @Environment(\.openSettings) private var openSettings
     @AppStorage(Preferences.Key.isPaused) private var isPaused = false
     @AppStorage(Preferences.Key.finderCutEnabled) private var finderCut = true
 
@@ -41,12 +40,13 @@ struct MenuBarView: View {
                 .keyboardShortcut("p")
             MenuRow(title: "Finder cut & move", trailing: Text(finderCutStatus).font(.wkMono(11, .semibold))) { finderCut.toggle() }
             MenuRow(title: "Clear history…") { dismiss(); state.confirmClearHistory() }
+            MenuRow(title: "Buy me a coffee…") { dismiss(); NSWorkspace.shared.open(Preferences.supportURL) }
 
             DashedDivider().padding(.vertical, 6)
             if !state.isTrusted {
                 MenuRow(title: "Grant Accessibility…") { Permissions.prompt(); Permissions.openSettings() }
             }
-            MenuRow(title: "Settings…", trailing: KeyCap("⌘,")) { dismiss(); NSApp.activate(ignoringOtherApps: true); openSettings() }
+            MenuRow(title: "Settings…", trailing: KeyCap("⌘,")) { dismiss(); state.openSettings() }
                 .keyboardShortcut(",")
             MenuRow(title: "Quit Wiklab", trailing: KeyCap("⌘Q")) { NSApp.terminate(nil) }
                 .keyboardShortcut("q")

@@ -2,18 +2,14 @@ import SwiftUI
 
 @main
 struct WiklabApp: App {
-    @State private var state = AppState()
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
         MenuBarExtra {
-            MenuBarView().environment(state).wkWindowRoot()
+            MenuBarView().environment(delegate.state).wkWindowRoot()
         } label: {
             Image("MenuBarIcon")
         }
         .menuBarExtraStyle(.window)
-
-        Settings {
-            SettingsView().environment(state).wkWindowRoot()
-        }
     }
 }

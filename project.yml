@@ -14,13 +14,19 @@ targets:
   Wiklab:
     type: application
     platform: macOS
-    sources: [Wiklab]
+    sources:
+      - Wiklab
+      - path: bin/wiklab            # the command line tool, shipped in Resources (Homebrew links it)
+        buildPhase: resources
     info:
       path: Wiklab/Info.plist
       properties:
         CFBundleDisplayName: Wiklab
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.productivity
+        CFBundleURLTypes:
+          - CFBundleURLName: app.wiklab.Wiklab
+            CFBundleURLSchemes: [wiklab]
     entitlements:
       path: Wiklab/Wiklab.entitlements
       properties: {}

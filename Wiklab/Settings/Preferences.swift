@@ -13,6 +13,10 @@ enum Preferences {
 
     static let defaultIgnored = "com.1password.1password\ncom.agilebits.onepassword7\ncom.apple.Passwords\ncom.apple.keychainaccess"
     static let maxItemsChoices = [50, 200, 500, 1000]
+    /// "Buy me a coffee" donation page (Saweria).
+    static let supportURL = URL(string: "https://saweria.co/wiklapandu")!
+    /// Saweria top-supporters widget, shown in Settings › Support.
+    static let leaderboardURL = URL(string: "https://saweria.co/widgets/leaderboard?streamKey=68588d5cd941fff933a79489a4de867d")!
 
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [

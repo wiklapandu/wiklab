@@ -13,6 +13,7 @@ final class AppState {
     var keyTap: KeyTap?          // nil until trusted + enabled
     let cutHUD = CutHUD()
     let onboarding = OnboardingController()
+    let settings = SettingsController()
     var isTrusted = Permissions.isTrusted
     var clipboardUnreadable = false
     @ObservationIgnored private var permissionTimer: Timer?
@@ -92,6 +93,9 @@ final class AppState {
             }
         }
     }
+
+    /// Shows the Settings window (menu, ⌘, and `wiklab` on the command line).
+    func openSettings() { settings.show(state: self) }
 
     func confirmClearHistory() {
         let n = store.count

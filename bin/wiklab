@@ -1,0 +1,10 @@
+#!/bin/sh
+# Opens Wiklab's Settings window, starting Wiklab first if it isn't running.
+#   wiklab            Settings
+#   wiklab history    the clipboard history panel
+cmd="${1:-settings}"
+case "$cmd" in
+  settings|history) exec open "wiklab://$cmd" ;;
+  -h|--help) sed -n '2,4p' "$0" | sed 's/^# //'; exit 0 ;;
+  *) echo "wiklab: unknown command '$1' (try: wiklab, wiklab history)" >&2; exit 2 ;;
+esac
