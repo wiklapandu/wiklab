@@ -22,8 +22,10 @@ enum HistoryFilter: String, CaseIterable {
 @MainActor @Observable
 final class HistoryViewModel {
     let store: HistoryStore
-    var query = ""  { didSet { selectedIndex = 0; refresh() } }
-    var filter: HistoryFilter = .all { didSet { selectedIndex = 0; refresh() } }
+    // Only a real change resets the selection: the search field writes its unchanged text back when it
+    // gains focus (panel open, ⌘F), which used to jump the selection to the top.
+    var query = ""  { didSet { if query != oldValue { selectedIndex = 0; refresh() } } }
+    var filter: HistoryFilter = .all { didSet { if filter != oldValue { selectedIndex = 0; refresh() } } }
     var selectedIndex = 0
     var toast: String?
     /// The header is asking "Delete all N?".

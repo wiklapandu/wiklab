@@ -56,7 +56,7 @@ struct OnboardingView: View {
                 Circle().fill(Color.wkCoral).frame(width: 10, height: 10)
                 Text("Waiting for permission…").font(.wkMono(12)).foregroundStyle(Color.wkBrown)
                 Spacer()
-                Button("Later", action: onLater).buttonStyle(RetroButtonStyle(fill: .clear, text: .wkBrown, height: 44))
+                Button("Later", action: onLater).buttonStyle(RetroButtonStyle(fill: .wkCreamLight, text: .wkBrown, height: 44))
                 Button("Open System Settings") { Permissions.prompt(); Permissions.openSettings() }
                     .buttonStyle(RetroButtonStyle(fill: .wkNavy, text: .wkCream, height: 44))
             }

@@ -50,9 +50,9 @@ struct HistoryListView: View {
                 Text("Wiklab").font(.wkDisplay(20)).foregroundStyle(Color.wkBrown)
                 Spacer()
                 if vm.confirmingClear {
-                    Text("Delete all \(vm.store.count)?").font(.wkUI(13, .semibold)).foregroundStyle(Color.wkBrown)
+                    Text(verbatim: "Delete all \(vm.store.count)?").font(.wkUI(13, .semibold)).foregroundStyle(Color.wkBrown)
                 } else {
-                    Text("\(vm.store.count) clips").font(.wkMono(12, .semibold)).foregroundStyle(Color.wkBrown)
+                    Text(verbatim: "\(vm.store.count) clips").font(.wkMono(12, .semibold)).foregroundStyle(Color.wkBrown)
                     KeyCap(vm.shortcutText, fill: .wkCoral, color: .wkInk)
                         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.wkBrown, lineWidth: 2))
                 }

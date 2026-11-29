@@ -32,8 +32,10 @@ final class SettingsController {
 struct SettingsView: View {
     /// Below this the sidebar and setting rows start to clip.
     static let minSize = NSSize(width: 600, height: 440)
-    private enum Tab: String, CaseIterable { case general = "General", privacy = "Privacy", support = "Support" }
-    @State private var tab: Tab = .general
+    enum Tab: String, CaseIterable { case general = "General", privacy = "Privacy", support = "Support" }
+    @State private var tab: Tab
+
+    init(tab: Tab = .general) { _tab = State(initialValue: tab) }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -105,7 +107,7 @@ private struct GeneralTab: View {
             HStack(spacing: 0) {
                 ForEach(Preferences.maxItemsChoices, id: \.self) { n in
                     Button { maxItems = n } label: {
-                        Text("\(n)").font(.wkMono(12, .semibold))
+                        Text(verbatim: "\(n)").font(.wkMono(12, .semibold))
                             .foregroundStyle(maxItems == n ? Color.wkCream : Color.wkBrown)
                             .frame(width: 48, height: 28)
                             .background(maxItems == n ? Color.wkBrown : Color.clear)

@@ -29,4 +29,20 @@ final class HistoryPanelTests: XCTestCase {
         XCTAssertTrue(vm.items.isEmpty)
         XCTAssertFalse(vm.confirmingClear)
     }
+
+    @MainActor
+    func testRewritingSameQueryKeepsSelection() throws {
+        let container = try ModelContainer(for: ClipItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let store = HistoryStore(context: container.mainContext)
+        for t in ["a", "b"] {
+            store.add(CapturedClip(kind: .text, text: t, fileURLs: [], contentHash: CapturedClip.hash(.text, Data(t.utf8))), isCut: false)
+        }
+        let vm = HistoryViewModel(store: store)
+        vm.reset()
+        vm.selectedIndex = 1
+        vm.query = vm.query        // what the focused search field does
+        XCTAssertEqual(vm.selectedIndex, 1)
+        vm.query = "a"
+        XCTAssertEqual(vm.selectedIndex, 0)
+    }
 }

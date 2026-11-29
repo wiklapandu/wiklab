@@ -46,11 +46,13 @@ struct CutHUDView: View {
                     .padding(.trailing, 3).padding(.bottom, 3)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(names.count == 1 ? "1 file cut" : "\(names.count) files cut").font(.wkDisplay(22)).foregroundStyle(Color.wkBrown)
+                    // Two lines, so the sentence never wraps around the key cap.
                     HStack(spacing: 4) {
                         Text("Open a folder and press").font(.wkUI(13)).foregroundStyle(Color.wkMuted)
                         KeyCap("⌘V")
-                        Text("to move them there.").font(.wkUI(13)).foregroundStyle(Color.wkMuted)
                     }
+                    .fixedSize()
+                    Text("to move them there.").font(.wkUI(13)).foregroundStyle(Color.wkMuted)
                 }
             }
             HStack(spacing: 6) {
