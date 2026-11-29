@@ -39,7 +39,7 @@ struct MenuBarView: View {
             DashedDivider().padding(.vertical, 6)
             MenuRow(title: isPaused ? "Resume Wiklab" : "Pause Wiklab", trailing: KeyCap("⌘P")) { isPaused.toggle() }
                 .keyboardShortcut("p")
-            MenuRow(title: "Finder cut & move", trailing: Text(finderCut ? "ON" : "OFF").font(.wkMono(11, .semibold))) { finderCut.toggle() }
+            MenuRow(title: "Finder cut & move", trailing: Text(finderCutStatus).font(.wkMono(11, .semibold))) { finderCut.toggle() }
             MenuRow(title: "Clear history…") { dismiss(); state.confirmClearHistory() }
 
             DashedDivider().padding(.vertical, 6)
@@ -54,6 +54,13 @@ struct MenuBarView: View {
         .padding(8)
         .frame(width: 300)
         .background(Color.wkCream)
+    }
+
+    /// ON only when the key tap is really running, so a missing permission is visible.
+    private var finderCutStatus: String {
+        guard finderCut else { return "OFF" }
+        if !state.isTrusted { return "NO ACCESS" }
+        return state.keyTap != nil ? "ON" : "STARTING…"
     }
 
     private func dismiss() { NSApp.keyWindow?.orderOut(nil) }

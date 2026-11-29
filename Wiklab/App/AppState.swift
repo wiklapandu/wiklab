@@ -80,9 +80,12 @@ final class AppState {
         } else if let tap = keyTap {
             tap.stop(); keyTap = nil
         }
-        if trusted {
+        if trusted { onboarding.close() }
+        // Keep polling until trusted AND (if the feature is on) the tap is running: tapCreate can fail
+        // even when trusted (e.g. right after the grant), and must be retried rather than given up.
+        let done = trusted && (keyTap != nil || !Preferences.finderCutEnabled)
+        if done {
             permissionTimer?.invalidate(); permissionTimer = nil
-            onboarding.close()
         } else if permissionTimer == nil {
             permissionTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.refreshKeyTap() }

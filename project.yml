@@ -3,6 +3,9 @@ options:
   bundleIdPrefix: app.wiklab
   deploymentTarget:
     macOS: "14.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: M465283XM5   # app and tests share one stable signature, so the Accessibility permission survives rebuilds
 packages:
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts
@@ -30,7 +33,6 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # DEVELOPMENT_TEAM: <set your team ID>  ← needed so the Accessibility permission survives rebuilds
     dependencies:
       - package: KeyboardShortcuts
   WiklabTests:
