@@ -53,7 +53,10 @@ struct MenuBarView: View {
         }
         .padding(8)
         .frame(width: 300)
-        .background(Color.wkCream)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(GeometryReader { g in
+            Color.wkCream.ignoresSafeArea().background(FitWindow(size: g.size))
+        })
     }
 
     /// ON only when the key tap is really running, so a missing permission is visible.
@@ -69,6 +72,21 @@ struct MenuBarView: View {
         dismiss()
         NSApp.hide(nil)   // hands focus back to the app the user was in
         Paster.paste(item, into: nil, store: state.store, delay: 0.2)
+    }
+}
+
+/// MenuBarExtra keeps the window's old height when the content shrinks (e.g. history cleared),
+/// leaving bare glass around the panel, so size the window to the content, top edge pinned.
+private struct FitWindow: NSViewRepresentable {
+    let size: CGSize
+    func makeNSView(context: Context) -> NSView { NSView() }
+    func updateNSView(_ view: NSView, context: Context) {
+        DispatchQueue.main.async {
+            guard let w = view.window, size.height > 0, w.contentLayoutRect.size != size else { return }
+            var frame = w.frameRect(forContentRect: CGRect(origin: .zero, size: size))
+            frame.origin = CGPoint(x: w.frame.minX, y: w.frame.maxY - frame.height)
+            w.setFrame(frame, display: true)
+        }
     }
 }
 
