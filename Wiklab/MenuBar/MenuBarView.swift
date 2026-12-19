@@ -10,52 +10,72 @@ struct MenuBarView: View {
     var body: some View {
         let shortcut = KeyboardShortcuts.getShortcut(for: .showHistory)?.description ?? "⌥V"
         VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text("Wiklab").font(.wkDisplay(18)).foregroundStyle(Color.wkBrown)
+            HStack(spacing: 10) {
+                LogoTile(size: 30)
+                Text("Wiklab").font(.wkDisplay(18)).foregroundStyle(.wkText)
                 Spacer()
-                Circle().fill(isPaused ? Color.wkMuted : Color.wkNavy).frame(width: 8, height: 8)
-                Text(isPaused ? "Paused" : "Watching clipboard").font(.wkUI(12, .medium))
-                    .foregroundStyle(isPaused ? Color.wkMuted : Color.wkNavy)
+                Button { isPaused.toggle() } label: {
+                    HStack(spacing: 6) {
+                        Circle().fill(isPaused ? AnyShapeStyle(.wkMuted) : AnyShapeStyle(.wkPrimarySolid)).frame(width: 7, height: 7)
+                        Text(isPaused ? "Paused" : "Watching").font(.wkUI(12, .semibold))
+                    }
+                    .foregroundStyle(isPaused ? AnyShapeStyle(.wkMuted) : AnyShapeStyle(.wkText))
+                    .padding(.horizontal, 10).frame(height: 24)
+                    .background(Capsule().fill(.wkElevated))
+                }
+                .buttonStyle(.plain)
+                .help(isPaused ? "Resume watching the clipboard" : "Pause Wiklab")
             }
-            .padding(.horizontal, 10).padding(.vertical, 8)
+            .padding(.horizontal, 8).padding(.top, 4).padding(.bottom, 8)
 
             if state.clipboardUnreadable {
                 Text("Wiklab can't read the clipboard. Allow it in System Settings.")
-                    .font(.wkUI(12)).foregroundStyle(Color.wkInk)
+                    .font(.wkUI(12)).foregroundStyle(.wkOnAccent)
                     .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.wkCoral))
+                    .chunkyCard(radius: 10, fill: WKFill(role: .accent))
+                    .chunkyShadowRoom()
             }
 
-            Text("RECENT").font(.wkMono(11, .semibold)).tracking(0.88).foregroundStyle(Color.wkMuted)
-                .padding(.horizontal, 10).padding(.top, 4)
+            Text("RECENT").font(.wkUI(11, .bold)).tracking(1).foregroundStyle(.wkMuted)
+                .padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 2)
             ForEach(Array(state.store.recent(5).enumerated()), id: \.element.id) { i, item in
-                MenuRow(title: item.displayTitle, mono: item.kind == .link, trailing: KeyCap("⌘\(i + 1)")) { paste(item) }
+                MenuRow(title: item.displayTitle, mono: item.kind == .link, icon: item.kind, trailing: KeyCap("⌘\(i + 1)", .muted)) { paste(item) }
             }
-            MenuRow(title: "Open full history…", trailing: KeyCap(shortcut, color: .wkNavy), navy: true) {
+            Button {
                 dismiss(); state.panelController.show()
+            } label: {
+                HStack(spacing: 8) {
+                    Text("Open full history")
+                    KeyCap(shortcut, .onPrimary)
+                }
+                .frame(maxWidth: .infinity)
             }
+            .buttonStyle(ChunkyButtonStyle(kind: .primary, height: 40))
+            .padding(.horizontal, 2).padding(.top, 8).padding(.bottom, 4)
 
-            DashedDivider().padding(.vertical, 6)
-            MenuRow(title: isPaused ? "Resume Wiklab" : "Pause Wiklab", trailing: KeyCap("⌘P")) { isPaused.toggle() }
+            WKDivider().padding(.vertical, 6).padding(.horizontal, 4)
+            MenuRow(title: isPaused ? "Resume Wiklab" : "Pause Wiklab", trailing: KeyCap("⌘P", .muted)) { isPaused.toggle() }
                 .keyboardShortcut("p")
             MenuRow(title: "Finder cut & move", trailing: Text(finderCutStatus).font(.wkMono(11, .semibold))) { finderCut.toggle() }
             MenuRow(title: "Clear history…") { dismiss(); state.confirmClearHistory() }
-            MenuRow(title: "Buy me a coffee…") { dismiss(); NSWorkspace.shared.open(Preferences.supportURL) }
+            MenuRow(title: "Buy me a coffee…", trailing: Image(systemName: "heart.fill").foregroundStyle(.wkAccentSolid)) {
+                dismiss(); NSWorkspace.shared.open(Preferences.supportURL)
+            }
 
-            DashedDivider().padding(.vertical, 6)
+            WKDivider().padding(.vertical, 6).padding(.horizontal, 4)
             if !state.isTrusted {
                 MenuRow(title: "Grant Accessibility…") { Permissions.prompt(); Permissions.openSettings() }
             }
-            MenuRow(title: "Settings…", trailing: KeyCap("⌘,")) { dismiss(); state.openSettings() }
+            MenuRow(title: "Settings…", trailing: KeyCap("⌘,", .muted)) { dismiss(); state.openSettings() }
                 .keyboardShortcut(",")
-            MenuRow(title: "Quit Wiklab", trailing: KeyCap("⌘Q")) { NSApp.terminate(nil) }
+            MenuRow(title: "Quit Wiklab", trailing: KeyCap("⌘Q", .muted)) { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
         }
-        .padding(8)
+        .padding(10)
         .frame(width: 300)
         .fixedSize(horizontal: false, vertical: true)
         .background(GeometryReader { g in
-            Color.wkCream.ignoresSafeArea().background(FitWindow(size: g.size))
+            Rectangle().fill(.wkSurface).ignoresSafeArea().background(FitWindow(size: g.size))
         })
     }
 
@@ -93,26 +113,27 @@ private struct FitWindow: NSViewRepresentable {
 private struct MenuRow<Trailing: View>: View {
     let title: String
     var mono = false
+    var icon: ClipKind?
     var trailing: Trailing
-    var navy = false
     let action: () -> Void
     @State private var hover = false
 
-    init(title: String, mono: Bool = false, trailing: Trailing, navy: Bool = false, action: @escaping () -> Void) {
-        self.title = title; self.mono = mono; self.trailing = trailing; self.navy = navy; self.action = action
+    init(title: String, mono: Bool = false, icon: ClipKind? = nil, trailing: Trailing, action: @escaping () -> Void) {
+        self.title = title; self.mono = mono; self.icon = icon; self.trailing = trailing; self.action = action
     }
 
     var body: some View {
         Button(action: action) {
-            HStack {
-                Text(title).font(mono ? .wkMono(13) : .wkUI(13, navy ? .semibold : .medium)).lineLimit(1)
+            HStack(spacing: 10) {
+                if let icon { ClipKindIcon(kind: icon, size: 28) }
+                Text(title).font(mono ? .wkMono(13) : .wkUI(13, .medium)).lineLimit(1)
                     .truncationMode(mono ? .middle : .tail)
                 Spacer(minLength: 8)
-                trailing
+                trailing.foregroundStyle(hover ? AnyShapeStyle(.wkSelectionMuted) : AnyShapeStyle(.wkMuted))
             }
-            .foregroundStyle(hover ? Color.wkCream : (navy ? Color.wkNavy : Color.wkBrown))
-            .padding(.horizontal, 10).frame(height: 34)
-            .background(RoundedRectangle(cornerRadius: 8).fill(hover ? Color.wkNavy : Color.clear))
+            .foregroundStyle(hover ? AnyShapeStyle(.wkSelectionText) : AnyShapeStyle(.wkText))
+            .padding(.horizontal, icon == nil ? 10 : 6).frame(height: icon == nil ? 34 : 38)
+            .background(RoundedRectangle(cornerRadius: 10).fill(hover ? AnyShapeStyle(.wkSelection) : AnyShapeStyle(Color.clear)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -18,25 +18,23 @@ struct HistoryListView: View {
             let previewName = vm.selected(in: items).flatMap { $0.kind == .image ? $0.imageFileName : nil }
             VStack(spacing: 0) {
                 header
-                Rectangle().fill(Color.wkBrown).frame(height: 2)
-                search.padding(.top, 14).padding(.horizontal, 16).padding(.bottom, 10)
+                search.padding(.top, 4).padding(.horizontal, 16).padding(.bottom, 10)
                 chips.padding(.horizontal, 16).padding(.bottom, 12)
-                DashedDivider()
                 list(items, total: total)
                 if let previewName, room >= 90 {
-                    DashedDivider()
+                    WKDivider()
                     ImagePreview(name: previewName).frame(height: min(200, room)).padding(10)
                 }
-                Rectangle().fill(Color.wkBrown).frame(height: 2)
+                WKDivider()
                 footer(total)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .modifier(RetroCard())
+        .chunkyCard(radius: 22)
         // Resize handles: right edge = width, corner = both (the footer handles height).
         .overlay(alignment: .trailing) { WindowDragArea(mode: .resize(width: true, height: false)).frame(width: 6) }
         .overlay(alignment: .bottomTrailing) { WindowDragArea(mode: .resize(width: true, height: true)).frame(width: 16, height: 16) }
-        .padding(.trailing, 3).padding(.bottom, 3)   // room for the hard shadow
+        .chunkyShadowRoom()
         .onChange(of: vm.focusTick) { searchFocused = true }
         .onAppear { searchFocused = true }
         .onChange(of: vm.store.revision) { vm.refresh() }
@@ -46,27 +44,26 @@ struct HistoryListView: View {
         HStack(spacing: 8) {
             // Everything but the buttons drags the panel (the drag area would swallow button clicks).
             HStack(spacing: 8) {
-                Image(systemName: "list.clipboard").font(.system(size: 20, weight: .bold)).foregroundStyle(Color.wkBrown)
-                Text("Wiklab").font(.wkDisplay(20)).foregroundStyle(Color.wkBrown)
+                LogoTile(size: 30)
+                Text("Wiklab").font(.wkDisplay(20)).foregroundStyle(.wkText)
                 Spacer()
                 if vm.confirmingClear {
-                    Text(verbatim: "Delete all \(vm.store.count)?").font(.wkUI(13, .semibold)).foregroundStyle(Color.wkBrown)
+                    Text(verbatim: "Delete all \(vm.store.count)?").font(.wkUI(13, .semibold)).foregroundStyle(.wkText)
                 } else {
-                    Text(verbatim: "\(vm.store.count) clips").font(.wkMono(12, .semibold)).foregroundStyle(Color.wkBrown)
-                    KeyCap(vm.shortcutText, fill: .wkCoral, color: .wkInk)
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.wkBrown, lineWidth: 2))
+                    Text(verbatim: "\(vm.store.count) clips").font(.wkUI(13, .semibold)).foregroundStyle(.wkMuted)
+                    KeyCap(vm.shortcutText, .accent)
                 }
             }
             .frame(maxHeight: .infinity)
             .overlay(WindowDragArea(mode: .move))
             if vm.confirmingClear {
-                headerButton("Delete", fill: .wkCoral) { vm.clearAll() }
-                headerButton("Cancel", fill: .clear) { vm.confirmingClear = false }
+                Button("Delete") { vm.clearAll() }.buttonStyle(ChunkyButtonStyle(kind: .accent, height: 30))
+                Button("Cancel") { vm.confirmingClear = false }.buttonStyle(ChunkyButtonStyle(kind: .plain, height: 30))
             } else if vm.store.count > 0 {
                 Button { vm.confirmingClear = true } label: {
-                    Image(systemName: "trash").fontWeight(.bold).foregroundStyle(Color.wkBrown)
-                        .frame(width: 28, height: 28)
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.wkBrown, lineWidth: 2))
+                    Image(systemName: "trash").fontWeight(.bold).foregroundStyle(.wkMuted)
+                        .frame(width: 32, height: 32)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(.wkElevated))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -74,43 +71,36 @@ struct HistoryListView: View {
                 .accessibilityLabel("Clear history")
             }
         }
-        .padding(.horizontal, 14).frame(height: 46).background(Color.wkCream)
-    }
-
-    private func headerButton(_ title: String, fill: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(.wkUI(12, .semibold)).foregroundStyle(fill == .wkCoral ? Color.wkInk : Color.wkBrown)
-                .padding(.horizontal, 10).frame(height: 28)
-                .background(RoundedRectangle(cornerRadius: 6).fill(fill))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.wkBrown, lineWidth: 2))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 16).frame(height: 56)
     }
 
     private var search: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").fontWeight(.bold).foregroundStyle(Color.wkBrown)
+            Image(systemName: "magnifyingglass").fontWeight(.bold).foregroundStyle(.wkPrimarySolid)
             TextField("Search everything you copied…", text: $vm.query)
-                .textFieldStyle(.plain).font(.wkUI(15)).foregroundStyle(Color.wkBrown)
+                .textFieldStyle(.plain).font(.wkUI(15)).foregroundStyle(.wkText)
                 .focused($searchFocused)
-            KeyCap("⌘F", color: .wkMuted)
+            KeyCap("⌘F", .muted)
         }
-        .padding(.horizontal, 12).frame(height: 42)
-        .modifier(RetroCard(radius: 8, shadow: 3, fill: .wkCreamLight))
-        .padding(.trailing, 3).padding(.bottom, 3)
+        .padding(.horizontal, 12).frame(height: 44)
+        .chunkyCard(radius: 12, fill: WKColor.wkSurface)
+        .chunkyShadowRoom()
     }
+
+    @Environment(\.wkTheme) private var theme
 
     private var chips: some View {
         HStack(spacing: 8) {
             ForEach(HistoryFilter.allCases, id: \.self) { f in
                 let active = vm.filter == f
                 Button { vm.filter = f } label: {
-                    Text(f.rawValue).font(.wkUI(13, .semibold))
-                        .foregroundStyle(active ? Color.wkCream : Color.wkBrown)
-                        .padding(.horizontal, 12).frame(height: 30)
-                        .background(Capsule().fill(active ? Color.wkBrown : Color.clear))
-                        .overlay(Capsule().strokeBorder(Color.wkBrown, lineWidth: 2))
+                    Text(f.rawValue).font(.wkUI(13, .bold))
+                        .foregroundStyle(active ? AnyShapeStyle(.wkOnPrimary) : AnyShapeStyle(.wkText))
+                        .padding(.horizontal, 14).frame(height: 30)
+                        .background {
+                            Capsule().fill(active ? AnyShapeStyle(.wkPrimary) : AnyShapeStyle(.wkElevated))
+                                .overlay(Capsule().strokeBorder(active && !theme.simpleButtons ? AnyShapeStyle(.wkOutline) : AnyShapeStyle(Color.clear), lineWidth: 2))
+                        }
                 }
                 .buttonStyle(.plain)
             }
@@ -123,9 +113,9 @@ struct HistoryListView: View {
             if items.isEmpty {
                 VStack(spacing: 6) {
                     Text(total == 0 ? "Copy something to get started." : "Nothing matches")
-                        .font(.wkDisplay(20).weight(.semibold)).foregroundStyle(Color.wkBrown)
+                        .font(.wkDisplay(20).weight(.semibold)).foregroundStyle(.wkText)
                     if total > 0 {
-                        Text("Try another word, or clear the filter.").font(.wkUI(13)).foregroundStyle(Color.wkMuted)
+                        Text("Try another word, or clear the filter.").font(.wkUI(13)).foregroundStyle(.wkMuted)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -158,14 +148,14 @@ struct HistoryListView: View {
             }
             Spacer(minLength: 0)
             Text(vm.toast ?? "\(total) of \(Preferences.maxItems)")
-                .font(.wkMono(12)).foregroundStyle(Color.wkMuted)
+                .font(.wkMono(12)).foregroundStyle(.wkMuted)
         }
-        .padding(.horizontal, 14).frame(height: 40).background(Color.wkCreamDark)
+        .padding(.horizontal, 16).frame(height: 42).background(.wkElevated)
         .overlay(WindowDragArea(mode: .resize(width: false, height: true)))   // drag the footer to change the height
     }
 
     private func hint(_ key: String, _ label: String) -> some View {
-        HStack(spacing: 5) { KeyCap(key); Text(label).font(.wkUI(12)).foregroundStyle(Color.wkMuted) }
+        HStack(spacing: 5) { KeyCap(key, .muted); Text(label).font(.wkUI(12)).foregroundStyle(.wkMuted) }
     }
 }
 
@@ -176,13 +166,13 @@ private struct ImagePreview: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8).fill(Color.wkCreamLight)
             if let image {
                 Image(nsImage: image).resizable().scaledToFit().padding(6)
             }
-            RoundedRectangle(cornerRadius: 8).strokeBorder(Color.wkBrown, lineWidth: 2)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .chunkyCard(radius: 12, fill: WKColor.wkSurface)
+        .chunkyShadowRoom()
         .accessibilityLabel("Image preview")
         .task(id: name) {
             image = nil

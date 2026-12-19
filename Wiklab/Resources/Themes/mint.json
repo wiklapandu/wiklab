@@ -1,0 +1,25 @@
+{
+  "name": "Mint",
+  "author": "Wiklab",
+  "appearance": "dark",
+  "colors": {
+    "background": "#101C20",
+    "surface": "#17282D",
+    "elevated": "#20383C",
+    "border": "#30494B",
+    "text": "#D6E8E4",
+    "textMuted": "#A6C0BA",
+    "outline": "#07191C",
+    "selection": "#1E3F3D",
+    "selectionText": "#D6E8E4",
+    "selectionTextMuted": "#A6C0BA",
+    "onPrimary": "#07191C",
+    "onAccent": "#07191C"
+  },
+  "gradients": {
+    "primary": ["#79E1D4", "#55CDBF", "#269C99"],
+    "accent": ["#FF9A91", "#F87978", "#D84E5A"],
+    "highlight": ["#FFE77A", "#FFD85D", "#D7A82F"]
+  },
+  "style": { "buttons": "chunky", "font": "rounded", "outline": 3, "radius": 14, "shadow": [0, 4], "shine": true, "dashedDividers": false }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Grape Soda",
+  "author": "Wiklab",
+  "appearance": "dark",
+  "colors": {
+    "background": "#1B1530",
+    "surface": "#2A2347",
+    "elevated": "#352D57",
+    "border": "#3B3360",
+    "text": "#ECE6FF",
+    "textMuted": "#B3A9D6",
+    "outline": "#0E0A1C",
+    "selection": "#3D3470",
+    "selectionText": "#ECE6FF",
+    "selectionTextMuted": "#C4BBE6",
+    "onPrimary": "#0E0A1C",
+    "onAccent": "#0E0A1C"
+  },
+  "gradients": {
+    "primary": ["#D8C8FF", "#B79CFF", "#8A6BE0"],
+    "accent": ["#FFC2DA", "#FF9EC4", "#E0709F"],
+    "highlight": ["#B4F2E2", "#8FE3CF", "#5FC2AA"]
+  },
+  "style": { "buttons": "simple", "font": "rounded", "outline": 3, "radius": 14, "shadow": [0, 4], "shine": true, "dashedDividers": false }
+}

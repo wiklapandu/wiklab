@@ -16,7 +16,10 @@ targets:
     platform: macOS
     sources:
       - path: Wiklab
-        excludes: [".maju/**", ".maju"]   # local tool state, must not ship in the app
+        excludes: [".maju/**", ".maju", "Resources/Themes/**", "Resources/Themes"]   # .maju: local tool state, must not ship
+      - path: Wiklab/Resources/Themes   # a real folder in the bundle, so built-in themes load as Themes/*.json
+        type: folder
+        buildPhase: resources
       - path: bin/wiklab            # the command line tool, shipped in Resources (Homebrew links it)
         buildPhase: resources
     info:

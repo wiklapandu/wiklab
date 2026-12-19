@@ -18,25 +18,16 @@ struct ClipRowView: View {
         return item.kind != .image && (!t.contains(" ") || t.hasPrefix("$") || t.hasPrefix("git "))
     }
 
-    private var tile: (fill: Color, icon: Color, symbol: String) {
-        switch item.kind {
-        case .text, .richText: (.wkCreamDark, .wkBrown, "text.alignleft")
-        case .image: (.wkCoral, .wkInk, "photo")
-        case .files: (.wkNavy, .wkCream, "doc")
-        case .link: (.wkCreamLight, .wkNavy, "link")
-        }
-    }
-
     var body: some View {
         HStack(spacing: 10) {
             tileView
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.displayTitle)
                     .font(item.kind == .link || isCode ? .wkMono(14) : .wkUI(14, .medium))
-                    .foregroundStyle(selected ? Color.wkCream : Color.wkBrown)
+                    .foregroundStyle(selected ? AnyShapeStyle(.wkSelectionText) : AnyShapeStyle(.wkText))
                     .lineLimit(1).truncationMode(item.kind == .link ? .middle : .tail)
                 HStack(spacing: 6) {
-                    Text(subtitle).font(.wkUI(12)).foregroundStyle(selected ? Color.wkNavySub : Color.wkMuted)
+                    Text(subtitle).font(.wkUI(12)).foregroundStyle(selected ? AnyShapeStyle(.wkSelectionMuted) : AnyShapeStyle(.wkMuted))
                     if item.isCut { cutBadge }
                 }
             }
@@ -44,17 +35,17 @@ struct ClipRowView: View {
             if hover || selected {
                 Button(action: onDelete) {
                     Image(systemName: "trash").font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(selected ? Color.wkCream : Color.wkBrown)
+                        .foregroundStyle(selected ? AnyShapeStyle(.wkSelectionText) : AnyShapeStyle(.wkMuted))
                         .frame(width: 26, height: 26).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .help("Remove from history")
                 .accessibilityLabel("Remove from history")
             }
-            if index < 9 { KeyCap("⌘\(index + 1)", color: selected ? .wkCream : .wkMuted) }
+            if index < 9 { KeyCap("⌘\(index + 1)", selected ? .onSelection : .muted) }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 8).fill(selected ? Color.wkNavy : Color.clear))
+        .background(RoundedRectangle(cornerRadius: 12).fill(selected ? AnyShapeStyle(.wkSelection) : AnyShapeStyle(Color.clear)))
         .contentShape(Rectangle())
         .onHover { hover = $0 }
         .task(id: item.imageFileName) {
@@ -69,19 +60,15 @@ struct ClipRowView: View {
         return "\(src) · \(when)"
     }
 
-    private var tileView: some View {
-        let t = tile
-        return ZStack {
-            RoundedRectangle(cornerRadius: 8).fill(t.fill)
-            if let thumb {
-                Image(nsImage: thumb).resizable().scaledToFill().frame(width: 38, height: 38)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-            } else {
-                Image(systemName: t.symbol).fontWeight(.bold).foregroundStyle(t.icon)
-            }
-            RoundedRectangle(cornerRadius: 8).strokeBorder(Color.wkBrown, lineWidth: 2)
+    /// An image clip shows its thumbnail in the theme's outline; everything else shows the kind icon.
+    @ViewBuilder private var tileView: some View {
+        if let thumb {
+            Image(nsImage: thumb).resizable().scaledToFill().frame(width: 38, height: 38)
+                .chunkyCard(radius: 10, fill: WKColor.wkSurface)
+                .frame(width: 42, height: 42)
+        } else {
+            ClipKindIcon(kind: item.kind, size: 42)
         }
-        .frame(width: 38, height: 38)
     }
 
     private var cutBadge: some View {
@@ -89,8 +76,9 @@ struct ClipRowView: View {
             Image(systemName: "scissors").font(.system(size: 9, weight: .bold))
             Text("CUT").font(.wkMono(10, .semibold))
         }
-        .foregroundStyle(Color.wkInk)
+        .foregroundStyle(.wkOnAccent)
         .padding(.horizontal, 6).frame(height: 18)
-        .background(RoundedRectangle(cornerRadius: 4).fill(Color.wkCoral))
+        .background(RoundedRectangle(cornerRadius: 6).fill(.wkHighlight))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.wkOutline, lineWidth: 1.5))
     }
 }

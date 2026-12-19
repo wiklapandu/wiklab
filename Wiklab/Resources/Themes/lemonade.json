@@ -1,0 +1,25 @@
+{
+  "name": "Lemonade",
+  "author": "Wiklab",
+  "appearance": "light",
+  "colors": {
+    "background": "#FFFBEA",
+    "surface": "#FFFFFF",
+    "elevated": "#F6EDC4",
+    "border": "#EADFB0",
+    "text": "#3A3220",
+    "textMuted": "#6B5F3E",
+    "outline": "#3A3220",
+    "selection": "#FBEFB8",
+    "selectionText": "#3A3220",
+    "selectionTextMuted": "#6B5F3E",
+    "onPrimary": "#3A3220",
+    "onAccent": "#3A3220"
+  },
+  "gradients": {
+    "primary": ["#FFE98B", "#F7D45F", "#D7A82F"],
+    "accent": ["#FFA09A", "#F47776", "#D84E5A"],
+    "highlight": ["#A8E6F4", "#70CDE5", "#3FA6C2"]
+  },
+  "style": { "buttons": "simple", "font": "rounded", "outline": 3, "radius": 14, "shadow": [0, 4], "shine": true, "dashedDividers": false }
+}

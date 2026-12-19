@@ -21,6 +21,7 @@ final class AppState {
     init() {
         FontLoader.registerAll()
         Preferences.registerDefaults()
+        ThemeStore.shared.start()
         container = Self.makeContainer()
         store = HistoryStore(context: container.mainContext)
         panelController = HistoryPanelController(store: store)

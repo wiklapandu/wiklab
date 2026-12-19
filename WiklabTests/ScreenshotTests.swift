@@ -31,6 +31,17 @@ final class ScreenshotTests: XCTestCase {
         if let dir = ImageStore.directory as URL? { try? FileManager.default.removeItem(at: dir) }
     }
 
+    /// The history panel and Themes tab in every built-in theme, without touching the saved choice.
+    func testThemeScreenshots() throws {
+        let store = ThemeStore.shared
+        defer { store.preview(nil) }
+        for t in store.themes where t.isBuiltIn {
+            store.preview(t)
+            try shoot(panel, "theme-\(t.id)-panel")
+            try shoot(SettingsView(tab: .themes), "theme-\(t.id)-settings")
+        }
+    }
+
     func testScreenshots() throws {
         try shoot(panel, "history-panel")
         vm.selectedIndex = 1
@@ -84,7 +95,7 @@ final class ScreenshotTests: XCTestCase {
 
     /// Draws the view on the design's navy backdrop in an off-screen window and saves a 2x PNG.
     private func render<V: View>(_ view: V, to url: URL, settle: TimeInterval = 0.5) throws {
-        let host = NSHostingView(rootView: view.wkWindowRoot().padding(28).background(Color.wkNavy))
+        let host = NSHostingView(rootView: view.wkWindowRoot().padding(28).background(Color(hex: 0x0B1518)))
         host.frame.size = host.fittingSize
         let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -122,13 +133,13 @@ final class ScreenshotTests: XCTestCase {
     private func sampleImage() -> Data {
         let size = NSSize(width: 640, height: 400)
         let image = NSImage(size: size, flipped: false) { r in
-            NSColor(Color.wkNavy).setFill(); r.fill()
-            NSColor(Color.wkCream).setFill(); NSBezierPath(ovalIn: NSRect(x: 440, y: 230, width: 110, height: 110)).fill()
-            NSColor(Color.wkCoral).setFill()
+            NSColor(Color(hex: 0x36BFA9)).setFill(); r.fill()
+            NSColor(Color(hex: 0xF5D76E)).setFill(); NSBezierPath(ovalIn: NSRect(x: 440, y: 230, width: 110, height: 110)).fill()
+            NSColor(Color(hex: 0xF28B82)).setFill()
             let hill = NSBezierPath(); hill.move(to: .zero); hill.curve(to: NSPoint(x: 640, y: 90),
                 controlPoint1: NSPoint(x: 200, y: 260), controlPoint2: NSPoint(x: 420, y: 40))
             hill.line(to: NSPoint(x: 640, y: 0)); hill.close(); hill.fill()
-            NSColor(Color.wkBrown).setFill(); NSRect(x: 0, y: 0, width: 640, height: 36).fill()
+            NSColor(Color(hex: 0x17282D)).setFill(); NSRect(x: 0, y: 0, width: 640, height: 36).fill()
             return true
         }
         let rep = NSBitmapImageRep(data: image.tiffRepresentation!)!

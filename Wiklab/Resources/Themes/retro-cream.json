@@ -1,0 +1,25 @@
+{
+  "name": "Retro Cream",
+  "author": "Wiklab",
+  "appearance": "light",
+  "colors": {
+    "background": "#F5EBDD",
+    "surface": "#FBF5EC",
+    "elevated": "#EADCC8",
+    "border": "#413333",
+    "text": "#413333",
+    "textMuted": "#6B5A55",
+    "outline": "#413333",
+    "selection": "#315B8C",
+    "selectionText": "#F5EBDD",
+    "selectionTextMuted": "#C9D6E6",
+    "onPrimary": "#F5EBDD",
+    "onAccent": "#2B2121"
+  },
+  "gradients": {
+    "primary": ["#315B8C"],
+    "accent": ["#F2765E"],
+    "highlight": ["#EADCC8"]
+  },
+  "style": { "buttons": "simple", "font": "classic", "outline": 2, "radius": 12, "shadow": [3, 3], "shine": false, "dashedDividers": true }
+}

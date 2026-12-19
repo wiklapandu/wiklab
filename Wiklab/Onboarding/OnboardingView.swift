@@ -34,59 +34,58 @@ struct OnboardingView: View {
         VStack(spacing: 0) {
             VStack(spacing: 14) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
-                Text("One permission, two tricks").font(.wkDisplay(28)).foregroundStyle(Color.wkBrown)
-                Text("Wiklab needs Accessibility access to press keys for you.").font(.wkUI(14)).foregroundStyle(Color.wkMuted)
+                Text("One permission, two tricks").font(.wkDisplay(28)).foregroundStyle(.wkText)
+                Text("Wiklab needs Accessibility access to press keys for you.").font(.wkUI(14)).foregroundStyle(.wkMuted)
                 HStack(spacing: 12) {
-                    card("↵", .wkBrown, "Paste for you", "Pick an item in history and it lands right where you were typing.")
-                    card("⌘X", .wkCoral, "Cut in Finder", "Cut files, then press ⌘V in another folder to move them.")
+                    card("↵", accent: false, "Paste for you", "Pick an item in history and it lands right where you were typing.")
+                    card("⌘X", accent: true, "Cut in Finder", "Cut files, then press ⌘V in another folder to move them.")
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     step(1, "Click **Open System Settings** below.")
                     step(2, "In Privacy & Security › Accessibility, turn on Wiklab.")
-                    step(3, "Come back. This window closes by itself.", navy: true)
+                    step(3, "Come back. This window closes by itself.", highlighted: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text("Wiklab never records what you type. Clipboard history works without this permission.")
-                    .font(.wkUI(12)).foregroundStyle(Color.wkMuted)
+                    .font(.wkUI(12)).foregroundStyle(.wkMuted)
             }
             .padding(28)
             Spacer(minLength: 0)
-            Rectangle().fill(Color.wkBrown).frame(height: 2)
+            WKDivider()
             HStack(spacing: 12) {
-                Circle().fill(Color.wkCoral).frame(width: 10, height: 10)
-                Text("Waiting for permission…").font(.wkMono(12)).foregroundStyle(Color.wkBrown)
+                Circle().fill(.wkAccentSolid).frame(width: 10, height: 10)
+                Text("Waiting for permission…").font(.wkMono(12)).foregroundStyle(.wkText)
                 Spacer()
-                Button("Later", action: onLater).buttonStyle(RetroButtonStyle(fill: .wkCreamLight, text: .wkBrown, height: 44))
+                Button("Later", action: onLater).buttonStyle(ChunkyButtonStyle(kind: .plain, height: 44))
                 Button("Open System Settings") { Permissions.prompt(); Permissions.openSettings() }
-                    .buttonStyle(RetroButtonStyle(fill: .wkNavy, text: .wkCream, height: 44))
+                    .buttonStyle(ChunkyButtonStyle(kind: .primary, height: 44))
             }
-            .padding(.horizontal, 20).frame(height: 76).background(Color.wkCreamDark)
+            .padding(.horizontal, 20).frame(height: 76).background(.wkElevated)
         }
         .frame(width: 560, height: 548)
-        .background(Color.wkCream)
+        .background(.wkBackground)
     }
 
-    private func card(_ cap: String, _ capFill: Color, _ title: String, _ body: String) -> some View {
+    private func card(_ cap: String, accent: Bool, _ title: String, _ body: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                KeyCap(cap, fill: capFill == .wkCoral ? .wkCoral : .clear, color: capFill == .wkCoral ? .wkInk : .wkBrown)
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.wkBrown, lineWidth: 2))
-                Text(title).font(.wkUI(14, .semibold)).foregroundStyle(Color.wkBrown)
+                KeyCap(cap, accent ? .accent : .plain)
+                Text(title).font(.wkUI(14, .semibold)).foregroundStyle(.wkText)
             }
-            Text(body).font(.wkUI(12)).foregroundStyle(Color.wkMuted).fixedSize(horizontal: false, vertical: true)
+            Text(body).font(.wkUI(12)).foregroundStyle(.wkMuted).fixedSize(horizontal: false, vertical: true)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.wkCreamLight))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.wkBrown, lineWidth: 2))
+        .chunkyCard(fill: WKColor.wkSurface)
+        .chunkyShadowRoom()
     }
 
-    private func step(_ n: Int, _ text: LocalizedStringKey, navy: Bool = false) -> some View {
+    private func step(_ n: Int, _ text: LocalizedStringKey, highlighted: Bool = false) -> some View {
         HStack(spacing: 10) {
-            Text("\(n)").font(.wkMono(13, .semibold)).foregroundStyle(navy ? Color.wkCream : Color.wkBrown)
+            Text("\(n)").font(.wkMono(13, .semibold)).foregroundStyle(highlighted ? AnyShapeStyle(.wkOnPrimary) : AnyShapeStyle(.wkText))
                 .frame(width: 28, height: 28)
-                .background(Circle().fill(navy ? Color.wkNavy : Color.clear))
-                .overlay(Circle().strokeBorder(Color.wkBrown, lineWidth: 2))
-            Text(text).font(.wkUI(14)).foregroundStyle(Color.wkBrown)
+                .background(Circle().fill(highlighted ? AnyShapeStyle(.wkPrimary) : AnyShapeStyle(Color.clear)))
+                .overlay(Circle().strokeBorder(.wkOutline, lineWidth: 2))
+            Text(text).font(.wkUI(14)).foregroundStyle(.wkText)
         }
     }
 }

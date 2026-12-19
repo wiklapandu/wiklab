@@ -1,0 +1,25 @@
+{
+  "name": "Mint Light",
+  "author": "Wiklab",
+  "appearance": "light",
+  "colors": {
+    "background": "#F7FAF9",
+    "surface": "#FFFFFF",
+    "elevated": "#E7EFED",
+    "border": "#DCE8E4",
+    "text": "#263B3A",
+    "textMuted": "#526B68",
+    "outline": "#173B39",
+    "selection": "#DDF3EE",
+    "selectionText": "#263B3A",
+    "selectionTextMuted": "#526B68",
+    "onPrimary": "#FFFFFF",
+    "onAccent": "#173B39"
+  },
+  "gradients": {
+    "primary": ["#3FB3AC", "#209D91", "#1A8379"],
+    "accent": ["#FFA09A", "#F47776", "#E0605F"],
+    "highlight": ["#B7E78E", "#8FD477", "#6FBE5C"]
+  },
+  "style": { "buttons": "chunky", "font": "rounded", "outline": 3, "radius": 14, "shadow": [0, 4], "shine": true, "dashedDividers": false }
+}
