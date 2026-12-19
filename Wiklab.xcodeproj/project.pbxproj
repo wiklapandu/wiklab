@@ -43,6 +43,7 @@
 		A0058B7B5DF5FE7A037DDEAD /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D43B58384F766E0DBCBD5C1C /* HistoryStore.swift */; };
 		A4591220E64656FC36331B0E /* ClipFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8469599D33BBDECE13BFC19E /* ClipFilter.swift */; };
 		A6BCF9148A0BAA8DACBCAD4C /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838FAC4A251DF24C2CE9FA8E /* Theme.swift */; };
+		A7D3E4CAEA787F7ADCA39CCD /* ThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 328EFBDC314437432B31FFCC /* ThemeTests.swift */; };
 		A85B5EAAD5D3F63E5984F1C6 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C631031FE68CD0A1E64B769 /* MenuBarView.swift */; };
 		AB9076A0FE8678CB40D50F81 /* ClipKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77460AFC25D0D6A60374E17 /* ClipKind.swift */; };
 		B02FCA40413DE5C45EA71082 /* HistoryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6517DAEA2754FA3F06DDB389 /* HistoryStoreTests.swift */; };
@@ -75,6 +76,7 @@
 		1EC5D51498C023147C00AC15 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		1F1B8394DF04A3EAA0DB357F /* Themes */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Themes; path = Wiklab/Resources/Themes; sourceTree = SOURCE_ROOT; };
 		28A170E327F0273B0A9FC1DF /* IBMPlexMono-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexMono-SemiBold.ttf"; sourceTree = "<group>"; };
+		328EFBDC314437432B31FFCC /* ThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeTests.swift; sourceTree = "<group>"; };
 		37B9132EE02C41AC2791AE3E /* PasteboardReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteboardReader.swift; sourceTree = "<group>"; };
 		3C631031FE68CD0A1E64B769 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		3DD7190B9940D3E0D073CD28 /* ClipFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipFilterTests.swift; sourceTree = "<group>"; };
@@ -212,6 +214,7 @@
 				6517DAEA2754FA3F06DDB389 /* HistoryStoreTests.swift */,
 				18D46B66923E9750DF4CF7F4 /* PasteboardReaderTests.swift */,
 				06AFA5FCB7B5F755F970A489 /* ScreenshotTests.swift */,
+				328EFBDC314437432B31FFCC /* ThemeTests.swift */,
 			);
 			path = WiklabTests;
 			sourceTree = "<group>";
@@ -437,6 +440,7 @@
 				B02FCA40413DE5C45EA71082 /* HistoryStoreTests.swift in Sources */,
 				260BB9D7C87876C3FD5943CD /* PasteboardReaderTests.swift in Sources */,
 				1B83E46EED4A53115E2C07AB /* ScreenshotTests.swift in Sources */,
+				A7D3E4CAEA787F7ADCA39CCD /* ThemeTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -458,14 +462,14 @@
 				CODE_SIGN_ENTITLEMENTS = Wiklab/Wiklab.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Wiklab/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = app.wiklab.Wiklab;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.0;
@@ -543,14 +547,14 @@
 				CODE_SIGN_ENTITLEMENTS = Wiklab/Wiklab.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Wiklab/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = app.wiklab.Wiklab;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.0;
