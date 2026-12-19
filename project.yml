@@ -15,7 +15,8 @@ targets:
     type: application
     platform: macOS
     sources:
-      - Wiklab
+      - path: Wiklab
+        excludes: [".maju/**", ".maju"]   # local tool state, must not ship in the app
       - path: bin/wiklab            # the command line tool, shipped in Resources (Homebrew links it)
         buildPhase: resources
     info:
@@ -35,8 +36,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.wiklab.Wiklab
-        MARKETING_VERSION: "1.0.3"
-        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "1.0.4"
+        CURRENT_PROJECT_VERSION: "5"
         SWIFT_VERSION: "5.0"
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic
